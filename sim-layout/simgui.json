@@ -1,0 +1,118 @@
+{
+  "HALProvider": {
+    "Other Devices": {
+      "window": {
+        "visible": false
+      }
+    },
+    "Timing": {
+      "window": {
+        "visible": false
+      }
+    },
+    "Display": {
+      "window": {
+        "visible": false
+      }
+    }
+  },
+  "NTProvider": {
+    "types": {
+      "/DriverStation": "DriverStation",
+      "/Telemetry/Mechanisms": "Mechanism2d",
+      "/Telemetry/Robot/flywheel/leader": "Motor Controller",
+      "/Telemetry/Robot/flywheel/follower": "Motor Controller",
+      "/Telemetry/Robot/elevator/leader": "Motor Controller",
+      "/Telemetry/Robot/elevator/follower": "Motor Controller",
+      "/Telemetry/Robot/arm/leader": "Motor Controller",
+      "/Tunables/Nudge/Shoot ball": "Command",
+      "/Tunables/Nudge/Push elevator up": "Command",
+      "/Tunables/Nudge/Push elevator down": "Command",
+      "/Tunables/Nudge/Push arm up": "Command",
+      "/Tunables/Nudge/Push arm down": "Command",
+      "/Tunables/Randomize/New flywheel": "Command",
+      "/Tunables/Randomize/New elevator": "Command",
+      "/Tunables/Randomize/New arm": "Command"
+    },
+    "windows": {
+      "/Telemetry/Mechanisms": {
+        "window": {
+          "visible": true,
+          "name": "Mechanisms"
+        }
+      },
+      "/Telemetry/Robot/flywheel/leader": {
+        "window": {
+          "visible": true,
+          "name": "Flywheel"
+        }
+      },
+      "/Telemetry/Robot/elevator/leader": {
+        "window": {
+          "visible": true,
+          "name": "Elevator"
+        }
+      },
+      "/Telemetry/Robot/arm/leader": {
+        "window": {
+          "visible": true,
+          "name": "Arm"
+        }
+      },
+      "/Tunables/Nudge/Shoot ball": {
+        "window": {
+          "visible": true,
+          "name": "Shoot ball"
+        }
+      },
+      "/Tunables/Nudge/Push elevator up": {
+        "window": {
+          "visible": true,
+          "name": "Push elevator up"
+        }
+      },
+      "/Tunables/Nudge/Push elevator down": {
+        "window": {
+          "visible": true,
+          "name": "Push elevator down"
+        }
+      },
+      "/Tunables/Nudge/Push arm up": {
+        "window": {
+          "visible": true,
+          "name": "Push arm up"
+        }
+      },
+      "/Tunables/Nudge/Push arm down": {
+        "window": {
+          "visible": true,
+          "name": "Push arm down"
+        }
+      },
+      "/Tunables/Randomize/New flywheel": {
+        "window": {
+          "visible": true,
+          "name": "New flywheel"
+        }
+      },
+      "/Tunables/Randomize/New elevator": {
+        "window": {
+          "visible": true,
+          "name": "New elevator"
+        }
+      },
+      "/Tunables/Randomize/New arm": {
+        "window": {
+          "visible": true,
+          "name": "New arm"
+        }
+      }
+    }
+  },
+  "NetworkTables Info": {
+    "visible": false
+  },
+  "NetworkTables View": {
+    "visible": true
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "MainWindow": {
+    "GLOBAL": {
+      "width": "1500",
+      "height": "800",
+      "maximized": "0",
+      "xpos": "-1",
+      "ypos": "-1"
+    }
+  },
+  "Window": {
+    "Robot State": {
+      "Pos": "5,25",
+      "Size": "260,230",
+      "Collapsed": "0"
+    },
+    "###/Telemetry/Mechanisms": {
+      "Pos": "455,25",
+      "Size": "1035,500",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Nudge/Shoot ball": {
+      "Pos": "360,535",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Nudge/Push elevator up": {
+      "Pos": "735,535",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Nudge/Push elevator down": {
+      "Pos": "735,655",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Nudge/Push arm up": {
+      "Pos": "1115,535",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Nudge/Push arm down": {
+      "Pos": "1115,655",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Randomize/New flywheel": {
+      "Pos": "5,270",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Randomize/New elevator": {
+      "Pos": "5,395",
+      "Size": "330,85",
+      "Collapsed": "0"
+    },
+    "###/Tunables/Randomize/New arm": {
+      "Pos": "5,520",
+      "Size": "330,85",
+      "Collapsed": "0"
+    }
+  }
+}

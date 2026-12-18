@@ -1,0 +1,27 @@
+{
+  "Joysticks": {
+    "window": {
+      "visible": false
+    }
+  },
+  "System Joysticks": {
+    "window": {
+      "visible": false
+    }
+  },
+  "FMS": {
+    "window": {
+      "visible": false
+    }
+  },
+  "DS": {
+    "window": {
+      "visible": false
+    }
+  },
+  "Display": {
+    "window": {
+      "visible": false
+    }
+  }
+}
