@@ -67,7 +67,7 @@ public class Arm implements Mechanism {
 
   public Arm() {
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    config.Feedback.SensorToMechanismRatio = Build.DEFAULT.gearRatio();
+    // Leave SensorToMechanismRatio at 1.0 so the student has to enter the gear ratio in Tuner.
     config.CurrentLimits.StatorCurrentLimit = STATOR_LIMIT_AMPS;
     config.CurrentLimits.StatorCurrentLimitEnable = true;
     config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAX_ROTATIONS - 0.01;
@@ -87,7 +87,8 @@ public class Arm implements Mechanism {
 
     // The leader is never commanded from code, so Phoenix Tuner has it to itself.
     MechanismSim.retry(() -> leader.getConfigurator().apply(config));
-    MechanismSim.retry(() -> leader.setPosition(MIN_ROTATIONS));
+    // Seed in rotor rotations so entering SensorToMechanismRatio in Tuner lands at MIN_ROTATIONS.
+    MechanismSim.retry(() -> leader.setPosition(MIN_ROTATIONS * Build.DEFAULT.gearRatio()));
   }
 
   /** Creates the simulated arm. */
@@ -99,11 +100,11 @@ public class Arm implements Mechanism {
   /** Swaps in a random arm, at its lower stop with untuned gains, and returns it. */
   public Build randomize(MechanismSim sim, RandomGenerator random) {
     Build build = Build.random(random);
-    config.Feedback.SensorToMechanismRatio = build.gearRatio();
+    config.Feedback.SensorToMechanismRatio = 1.0;
     config.Slot0 = new Slot0Configs().withGravityType(GravityTypeValue.Arm_Cosine);
     MechanismSim.retry(() -> leader.getConfigurator().apply(config));
     sim.load(createModel(build));
-    MechanismSim.retry(() -> leader.setPosition(MIN_ROTATIONS));
+    MechanismSim.retry(() -> leader.setPosition(MIN_ROTATIONS * build.gearRatio()));
     return build;
   }
 

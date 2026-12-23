@@ -3,9 +3,7 @@ package first.robot.mechanisms;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import first.robot.sim.MechanismSim;
 import first.robot.sim.Nudge;
@@ -34,11 +32,15 @@ public class Flywheel implements Mechanism {
    * @param frictionVolts motor voltage lost to friction
    */
   public record Build(double gearRatio, double inertia, double frictionVolts) {
+    private static final double[] RANDOM_RATIOS = {0.5, 0.75, 1.25, 1.5};
+
     public static final Build DEFAULT = new Build(1.0, 0.004, 0.07);
 
     static Build random(RandomGenerator random) {
       return new Build(
-          random.nextInt(2, 7) * 0.25, random.nextDouble(0.002, 0.01), random.nextDouble(0.02, 0.45));
+          RANDOM_RATIOS[random.nextInt(RANDOM_RATIOS.length)],
+          random.nextDouble(0.002, 0.01),
+          random.nextDouble(0.02, 0.45));
     }
   }
 
@@ -49,7 +51,7 @@ public class Flywheel implements Mechanism {
 
   public Flywheel() {
     config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-    config.Feedback.SensorToMechanismRatio = Build.DEFAULT.gearRatio();
+    // Leave SensorToMechanismRatio at 1.0 so the student has to enter the gear ratio in Tuner.
     config.CurrentLimits.StatorCurrentLimit = STATOR_LIMIT_AMPS;
     config.CurrentLimits.StatorCurrentLimitEnable = true;
 
@@ -59,8 +61,8 @@ public class Flywheel implements Mechanism {
     config.Slot0.kP = 0.0;
 
     applyConfig();
-    // The leader is never commanded from code, so Phoenix Tuner has it to itself.
-    follower.setControl(new Follower(LEADER_ID, MotorAlignmentValue.Opposed));
+    // Neither motor is commanded from code, so Phoenix Tuner has them to itself (set up the
+    // follower as Opposed in Tuner).
   }
 
   private void applyConfig() {
@@ -77,7 +79,7 @@ public class Flywheel implements Mechanism {
   /** Swaps in a random flywheel with untuned gains, and returns it. */
   public Build randomize(MechanismSim sim, RandomGenerator random) {
     Build build = Build.random(random);
-    config.Feedback.SensorToMechanismRatio = build.gearRatio();
+    config.Feedback.SensorToMechanismRatio = 1.0;
     config.Slot0 = new Slot0Configs();
     applyConfig();
     sim.load(createModel(build));

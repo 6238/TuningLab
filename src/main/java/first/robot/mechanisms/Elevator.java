@@ -62,7 +62,7 @@ public class Elevator implements Mechanism {
 
   public Elevator() {
     config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    config.Feedback.SensorToMechanismRatio = Build.DEFAULT.gearRatio();
+    // Leave SensorToMechanismRatio at 1.0 so the student has to enter the gear ratio in Tuner.
     config.CurrentLimits.StatorCurrentLimit = STATOR_LIMIT_AMPS;
     config.CurrentLimits.StatorCurrentLimitEnable = true;
     config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAX_ROTATIONS - 0.1;
@@ -103,7 +103,7 @@ public class Elevator implements Mechanism {
   /** Swaps in a random elevator, at the bottom with untuned gains, and returns it. */
   public Build randomize(MechanismSim sim, RandomGenerator random) {
     Build build = Build.random(random);
-    config.Feedback.SensorToMechanismRatio = build.gearRatio();
+    config.Feedback.SensorToMechanismRatio = 1.0;
     config.Slot0 = new Slot0Configs().withGravityType(GravityTypeValue.Elevator_Static);
     applyConfig();
     sim.load(createModel(build));

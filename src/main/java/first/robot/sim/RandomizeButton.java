@@ -43,7 +43,7 @@ public final class RandomizeButton implements ComplexTunable {
         () -> false,
         pressed -> {
           if (pressed) {
-            text = randomize.get() + "\nGains are zero. Refresh configs in Tuner!";
+            text = randomize.get() + "\nGains are zero, ratio is 1. Refresh configs in Tuner!";
           }
         },
         TunableConfig.of(TunableOption.ALWAYS_GET));

@@ -1,16 +1,20 @@
 package first.robot.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.unmanaged.Unmanaged;
 import first.robot.mechanisms.Arm;
 import first.robot.mechanisms.Elevator;
@@ -37,14 +41,21 @@ class FirmwareTuningTest {
     var flywheel = new Flywheel();
     try (var sim = flywheel.createSim()) {
       var leader = start(sim, Flywheel.LEADER_ID);
+      var follower = new TalonFX(Flywheel.FOLLOWER_ID, new CANBus());
+      follower.setControl(new Follower(Flywheel.LEADER_ID, MotorAlignmentValue.Opposed));
+      configureGearRatio(sim, leader);
       var request = new VelocityVoltage(50.0);
-      var gains = new Slot0Configs().withKV(0.12).withKS(0.06);
+      var gains =
+          new Slot0Configs()
+              .withKV(0.1246 * Flywheel.Build.DEFAULT.gearRatio())
+              .withKS(Flywheel.Build.DEFAULT.frictionVolts());
       check(sim, leader, request, gains, 0.0, 0.3, 8.0, 1.0);
 
       var random = new Random(1);
       for (int i = 0; i < RANDOM_MECHANISMS; i++) {
         var build = flywheel.randomize(sim, random);
         System.out.println(build);
+        configureGearRatio(sim, leader);
         gains.withKV(0.1246 * build.gearRatio()).withKS(build.frictionVolts());
         // A light wheel needs less kP to respond just as quickly (about 20 rad/s here).
         double kP =
@@ -59,6 +70,7 @@ class FirmwareTuningTest {
     var elevator = new Elevator();
     try (var sim = elevator.createSim()) {
       var leader = start(sim, Elevator.LEADER_ID);
+      configureGearRatio(sim, leader);
       var request = new PositionVoltage(4.0);
       var gains = new Slot0Configs().withGravityType(GravityTypeValue.Elevator_Static);
       check(sim, leader, request, gains.withKG(0.2), 1.0, 12.0, 120.0, 0.05);
@@ -67,6 +79,7 @@ class FirmwareTuningTest {
       for (int i = 0; i < RANDOM_MECHANISMS; i++) {
         var build = elevator.randomize(sim, random);
         System.out.println(build);
+        configureGearRatio(sim, leader);
         double drumTorque = build.carriageKg() * 9.8 * Elevator.METERS_PER_ROTATION / 2 / Math.PI;
         gains.withKG(drumTorque / 2 * VOLTS_PER_NEWTON_METER / build.gearRatio());
         checkTuned(sim, leader, request, gains.withKP(12.0), 4.0, 0.05);
@@ -79,6 +92,8 @@ class FirmwareTuningTest {
     var arm = new Arm();
     try (var sim = arm.createSim()) {
       var leader = start(sim, Arm.LEADER_ID);
+      configureGearRatio(sim, leader);
+      assertEquals(Arm.MIN_ROTATIONS, leader.getPosition().waitForUpdate(1.0).getValueAsDouble(), 0.005);
       var request = new PositionVoltage(0.1);
       var gains = new Slot0Configs().withGravityType(GravityTypeValue.Arm_Cosine);
       check(sim, leader, request, gains.withKG(0.2), 20.0, 150.0, 1500.0, 0.005);
@@ -87,11 +102,26 @@ class FirmwareTuningTest {
       for (int i = 0; i < RANDOM_MECHANISMS; i++) {
         var build = arm.randomize(sim, random);
         System.out.println(build);
+        configureGearRatio(sim, leader);
+        assertEquals(
+            Arm.MIN_ROTATIONS, leader.getPosition().waitForUpdate(1.0).getValueAsDouble(), 0.005);
         double torque = build.massKg() * 9.8 * build.lengthMeters() / 2;
         gains.withKG(torque * VOLTS_PER_NEWTON_METER / build.gearRatio());
         checkTuned(sim, leader, request, gains.withKP(150.0), 0.1, 0.005);
       }
     }
+  }
+
+  private static void configureGearRatio(MechanismSim sim, TalonFX leader) {
+    if (Math.abs(sim.gearRatio() - 1.0) >= 0.01) {
+      assertFalse(sim.gearRatioConfigured(), "gear ratio should start unconfigured");
+    }
+    MechanismSim.retry(
+        () ->
+            leader
+                .getConfigurator()
+                .apply(new FeedbackConfigs().withSensorToMechanismRatio(sim.gearRatio())));
+    assertTrue(sim.gearRatioConfigured());
   }
 
   private static TalonFX start(MechanismSim sim, int leaderId) {
