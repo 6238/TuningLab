@@ -24,7 +24,7 @@ TuningLab runs simulated Talon FXs using CTRE's firmware simulation (so Phoenix 
    - Launch **WPILib VS Code** (the WPILib-installed version, not standard VS Code).
    - Go to **File → Open Folder** and select the `TuningLab` folder.
 3. **Start the simulator:**
-   - Click the **WPILib** icon in the top-right corner of VS Code and choose **Simulate Robot Code** (or run `./gradlew run` / `gradlew.bat run` in the terminal).
+   - Press **Ctrl+Shift+P** (**Cmd+Shift+P** on Mac), type `Simulate Robot Code`, and select **WPILib: Simulate Robot Code**.
    - When the **WPILib Simulation GUI** opens, the `Tuning` opmode is already selected.
 4. **Enable the robot:**
    - In the Sim GUI's **Robot State** window, click **Enable** whenever you want the motors to move.
